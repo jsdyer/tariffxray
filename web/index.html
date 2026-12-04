@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Search CRTC wholesale fibre rates for Bell and TELUS, see the terms of each published charge, and compare documented versions.">
-<title>Canadian Wholesale Fibre Rate Comparison · CoolCode</title>
+<meta name="description" content="Compare Bell and TELUS wholesale fibre rates. See what a 3 Gbps home connection means, who pays per access and how internet providers share capacity.">
+<title>Bell and TELUS Wholesale Fibre Rates Explained · CoolCode</title>
 <link rel="stylesheet" href="style.css">
 <script src="app.mjs" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -19,16 +19,38 @@
     <a class="nav-link" href="https://crtc.gc.ca/eng/archive/2026/2026-77.htm" target="_blank" rel="noopener noreferrer">Official source ↗</a>
   </nav>
   <div class="wrap hero">
-    <div><h1>Tariff <span>X-Ray</span></h1><p>See what an internet provider pays Bell or TELUS to use its fibre network in Canada.</p></div>
+    <div><h1>Tariff <span>X-Ray</span></h1><p>What does a wholesale fibre rate mean for your home internet plan?</p></div>
     <aside class="snapshot" aria-label="Index snapshot"><p>Source snapshot</p><strong id="coverage">Loading index…</strong><span id="updated"></span></aside>
   </div>
 </header>
 <main id="main" class="wrap">
 <section aria-labelledby="read-heading">
-  <h2 id="read-heading">Who pays this tariff?</h2>
-  <p>An internet provider serving a customer over Bell’s or TELUS’s fibre pays the network owner a wholesale charge approved by Canada’s telecom regulator, the CRTC. The province tells you where the service is supplied. The provider sets its own retail price for the customer.</p>
-  <p>For example, the April 24, 2026 order lists <strong>CAD $68.26 per fibre access</strong> for Bell’s 3–1,500 Mbps tier in Ontario and Quebec. Shared network capacity has a separate rate of CAD $44.19 per 100 Mbps. Installation charges depend on whether a site visit is needed. <a href="https://web.crtc.gc.ca/eng/archive/2026/2026-77.htm">Read Appendix 1 of the CRTC order ↗</a></p>
-  <details><summary>Looking for a Canada–U.S. import tariff?</summary><p>Customs duties apply to goods crossing a border. For goods entering Canada, the product classification and the goods’ origin determine which tariff treatment can apply. <a href="https://www.cbsa-asfc.gc.ca/import/guide-3-eng.html">Canada Border Services Agency import guide ↗</a></p></details>
+  <h2 id="read-heading">Who pays the $81.81 for a 3 Gbps line?</h2>
+  <p>If you buy internet directly from TELUS in B.C. or Alberta, <strong>this tariff adds nothing to your bill</strong>. Your retail agreement sets your price. The $81.81 is the published monthly charge for a competing provider to use one eligible TELUS fibre connection to a home.</p>
+  <p><a href="./telus-3-gigabit/">Read the 3 Gbps example, extra charges and address restrictions →</a> · <a href="#search-heading">Search all rate entries</a></p>
+</section>
+<section id="scenario" hidden>
+ <h2>Compare wholesale speed bands</h2>
+ <p>Choose a network and speed band to see its charges in Canadian dollars. “Final” means the CRTC approved these rates in <a href="https://crtc.gc.ca/eng/archive/2026/2026-77.htm">Order 2026-77, Appendix 1</a> on April 24, 2026. Check later tariffs for changes.</p>
+ <div id="choices" class="three"></div>
+ <div class="summary" aria-live="polite">
+  <h3 id="selected"></h3><p id="profile"></p>
+  <div class="three">
+   <div><strong id="access"></strong><b>Monthly per connection</b><p>One fibre line to the premises (FTTP), including both download and upload.</p></div>
+   <div><strong id="capacity"></strong><b>Monthly per shared 100 Mbps</b><p>The provider orders capacity for traffic across customers. A home’s speed alone cannot tell you its share.</p></div>
+   <div><strong id="install"></strong><b>One eligible service job</b><p>Without a site visit / with a site visit. Only one applies to a qualifying installation, move or change.</p></div>
+  </div>
+  <button id="rate">See the access entry and source</button>
+ </div>
+ <details id="pool"><summary>Try dividing shared capacity across customers</summary>
+  <p>Imagine a provider buys blocks of 100 Mbps for a group of lines in the selected band. Change either assumption to see how the average moves. The starting values are illustrative. We have no data on an actual provider’s purchases.</p>
+  <div class="inputs"><label>Lines sharing capacity<input type="number" min="1" max="100000" id="lines" value="500"></label>
+  <label>Total 100 Mbps blocks<input type="number" min="1" max="100000" id="blocks" value="100"></label>
+  <button id="restore">Reset assumptions</button></div>
+  <div role="status"><p id="math"></p><strong id="subtotal"></strong></div>
+  <p>This partial monthly amount excludes network interfaces, order charges, installation, equipment, other operating costs and taxes. Equal sharing is an illustration. It cannot predict actual speeds, retail prices or profit.</p>
+ </details>
+ <p class="hint">Copy the page address after choosing a band or changing the example to share it. The catalogue filters below work independently.</p>
 </section>
 <section aria-labelledby="search-heading">
   <div class="section-head"><h2 id="search-heading">Find a tariff rate</h2><button type="button" id="export" disabled>Download CSV</button></div>
@@ -40,7 +62,7 @@
     <label id="facet-b-label"><span>Type</span><select id="facet-b" aria-label="Secondary filter"></select></label>
     <label id="facet-c-label"><span>Region</span><select id="facet-c" aria-label="Additional filter"></select></label>
     <label>Sort<select id="sort"><option value="recent">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option></select></label>
-    <button type="button" id="reset">Reset</button>
+    <button type="button" id="reset-search">Reset</button>
   </form>
   <p id="status" role="status" aria-live="polite">Loading source records…</p>
   <div id="records" class="records"></div>
@@ -56,7 +78,7 @@
   <form method="dialog" class="dialog-close"><button aria-label="Close details">Close ×</button></form>
   <p class="detail-kicker" id="detail-kicker"></p>
   <h2 id="detail-title"></h2>
-  <p id="detail-summary"></p>
+  <p id="detail-summary"></p><p id="western" hidden><a href="./telus-3-gigabit/">Read the B.C. and Alberta 3 Gbps example, including eligibility and network charges →</a></p>
   <img id="detail-image" alt="Preview supplied by the original archive" hidden referrerpolicy="no-referrer">
   <dl id="detail-fields"></dl>
   <div id="detail-links" class="detail-links"></div>

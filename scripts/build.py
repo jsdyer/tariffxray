@@ -12,6 +12,9 @@ BELL = "https://www.bce.ca/regulatory/tariffs/bell-canada"
 TELUS = "https://www.telus.com/en/about/policies-and-disclosures/tariffs"
 
 
+ITEM = "https://assets.ctfassets.net/fltupc9ltp8m/43q6X0TMOEevt7CO2ChLck/bd682a81a3cbb650386af6e8d9f30b34/item236.pdf#page=8"
+
+
 def row(table, name, kind, amount, unit, qualifier=""):
     carrier, region, item, interim, retro = DATA["markets"][table["market"]]
     order = table["order"]
@@ -20,18 +23,18 @@ def row(table, name, kind, amount, unit, qualifier=""):
     status = "Final" if final else "Interim"
     money = f"${Decimal(amount):,.2f} CAD"
     explanation = {
-        "Fibre access": "Wholesale FTTP access charge for the published speed band.",
+        "Fibre access": "One fibre connection to the premises, including both directions. The network owner charges the competing internet provider.",
         "Capacity billing": (
-            "Aggregated FTTN and FTTP traffic capacity charge per 100 Mbps."
-            if carrier == "Bell Canada" else "Aggregated FTTP traffic capacity charge per 100 Mbps."
+            "Shared traffic capacity for fibre-to-the-node and fibre-to-the-premises customers."
+            if carrier == "Bell Canada" else "The internet provider orders shared bandwidth across fibre customers."
         ),
-        "Service charge": "Published charge for an installation or move under the stated visit conditions.",
+        "Service charge": "A qualifying installation or move. The final order also covers eligible changes.",
     }[kind]
     summary = f"{explanation} {unit}."
     fields = {
         "Provider": carrier, "Who pays": "Internet provider buying wholesale network service", "Market": region, "Tariff item family": item, "Charge type": kind,
         "Amount": money, "Billing measure": unit, "Order": f"CRTC {order}", "Order status": status,
-        "Published effective date": date,
+        "Order appendix date": date,
     }
     if qualifier:
         fields["Speed band"] = qualifier
@@ -40,15 +43,23 @@ def row(table, name, kind, amount, unit, qualifier=""):
             f"Final order discusses retroactive FTTP adjustments from {retro} for applicable interim amounts. "
             "It gives separate rules for temporary service and FTTN capacity."
         )
+    western_high = final and table["market"] == "telus-west" and qualifier.startswith("1,501")
+    if western_high:
+        fields.pop("Retroactivity")
+        summary = "Includes the listed residential 3/3 and 5/5 Gbps profiles. One monthly wholesale charge per line covers both directions. Shared capacity costs extra."
+        fields["Residential example"] = "3 Gbps each way fits this band. A direct TELUS customer pays the agreed retail price. This wholesale amount adds nothing to that bill."
+        fields["Speed approval"] = "Item 236.4 note 9 dates these higher speeds to April 24, 2026. Earlier interim rates shown here do not cover this band."
     alias = ("BC AB western Alberta British Columbia" if table["market"] == "telus-west" else
              "QC Quebec" if table["market"] == "telus-qc" else "ON QC Ontario Quebec")
     return {
+        "market": table["market"],
         "title": f"{carrier} · {name}", "date": date, "kicker": f"{region} / {status}",
         "summary": summary, "highlight": money, "a": carrier, "b": kind, "c": region,
-        "keywords": f"{alias} fibre fiber broadband wholesale {order} {item} {qualifier}",
+        "keywords": ("3 Gbps 3Gbps 3000 5 Gbps 5Gbps 5000 1501 " if western_high else "") + f"{alias} fibre fiber broadband wholesale {order} {item} {qualifier}",
         "fields": fields, "compare": f"{table['market']}:{kind}:{name}",
         "links": [
             {"label": f"CRTC order {order}", "url": DATA["proceedings"][order]},
+            *([{"label":"TELUS Item 236, rates and conditions (PDF)", "url":ITEM}] if final and table["market"]=="telus-west" else []),
             {"label": f"{carrier} tariffs", "url": BELL if carrier == "Bell Canada" else TELUS},
         ],
     }
@@ -57,22 +68,24 @@ def row(table, name, kind, amount, unit, qualifier=""):
 def main():
     records = []
     for table in DATA["tables"]:
-        records.extend(row(table, speed, "Fibre access", amount, "Per FTTP access", speed)
+        records.extend(row(table, speed, "Fibre access", amount, "Per connection per month", speed)
                        for speed, amount in table["access"])
         records.append(row(table, "Capacity-based billing", "Capacity billing", table["capacity"],
-                           "Per 100 Mbps of capacity"))
+                           "Per 100 Mbps per month"))
         for label, amount in zip(("Install or move without a site visit", "Install or move with a site visit"), table["install"], strict=True):
-            records.append(row(table, label, "Service charge", amount, "Per eligible service transaction"))
+            records.append(row(table, label, "Service charge", amount, "One charge per eligible transaction"))
     if len(records) != 28:
         raise ValueError(f"Unexpected number of rate rows: {len(records)}")
     catalog = {
         "slug": "tariffxray", "coverage": f"{len(records)} published rate entries", "updated": DATA["checked"],
         "method": "Amounts are transcribed from the relevant appendices. A history appears for the same carrier, region and charge when the source scope matches. The final order specifies retroactive adjustments for some rates.",
         "facets": ["Carrier", "Charge type", "Market"],
-        "examples": ["TELUS BC", "Bell 5460", "capacity", "site visit"],
+        "final": [dict(t, label={"bell":"Bell · Ontario and Quebec", "telus-west":"TELUS · Alberta and B.C.", "telus-qc":"TELUS · Quebec"}[t["market"]]) for t in DATA["tables"] if t["order"]=="2026-77"],
+        "examples": ["TELUS BC 3 Gbps", "TELUS BC", "Bell 5460", "capacity", "site visit"],
         "sources": [
             {"label": "2024 interim rate order", "url": DATA["proceedings"]["2024-261"]},
             {"label": "2026 final rate order", "url": DATA["proceedings"]["2026-77"]},
+            {"label": "TELUS Item 236 for Alberta and B.C. (PDF)", "url": ITEM},
             {"label": "Bell Canada tariffs", "url": BELL},
             {"label": "TELUS tariffs", "url": TELUS},
         ],

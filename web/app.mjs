@@ -1,3 +1,4 @@
+import {explore} from './example.mjs';
 const ids = id => document.getElementById(id);
 const form = ids('filters');
 const facets = ['a', 'b', 'c'];
@@ -34,6 +35,7 @@ function labelDate(value) {
   return new Intl.DateTimeFormat('en-CA', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(value + 'T00:00:00Z'));
 }
 function details(record) {
+  ids('western').hidden=record.market!=='telus-west';
   ids('detail-kicker').textContent = record.kicker;
   ids('detail-title').textContent = record.title;
   ids('detail-summary').textContent = record.summary || '';
@@ -98,7 +100,7 @@ function refresh(resetPage = true) {
   ids('next').disabled = page >= pages;
 }
 function exportCsv() {
-  const rows = [['Title', 'Primary filter', 'Secondary filter', 'Additional filter', 'Date', 'Value', 'Summary', 'Source URL'],
+  const rows = [['Title', 'Carrier', 'Charge type', 'Market', 'Appendix date', 'Value', 'Summary', 'Source URL'],
     ...visible.map(r => [r.title, r.a, r.b, r.c, r.date, r.highlight, r.summary, r.links[0]?.url])];
   const escape = value => {
     const text = String(value ?? '');
@@ -145,12 +147,13 @@ function setup(data) {
     button.addEventListener('click', () => { form.reset(); query.value = example; refresh(); });
     ids('quick').append(button);
   });
+  explore(data,details);
   form.hidden = false;
   refresh();
 }
 form.addEventListener('input', () => refresh());
 form.addEventListener('submit', event => { event.preventDefault(); refresh(); });
-ids('reset').addEventListener('click', () => { form.reset(); refresh(); query.focus(); });
+ids('reset-search').addEventListener('click', () => { form.reset(); refresh(); query.focus(); });
 ids('export').addEventListener('click', exportCsv);
 ids('previous').addEventListener('click', () => { page--; refresh(false); ids('search-heading').scrollIntoView(); });
 ids('next').addEventListener('click', () => { page++; refresh(false); ids('search-heading').scrollIntoView(); });
