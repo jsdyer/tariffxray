@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publish the transcribed CRTC subset as a standalone static index."""
 from decimal import Decimal
+from page_metadata import publish_metadata
 import json
 from pathlib import Path
 import shutil
@@ -92,6 +93,7 @@ def main():
         "records": records,
     }
     shutil.copytree(ROOT / "web", DIST, dirs_exist_ok=True)
+    publish_metadata(DIST, "tariffxray", "Tariff X-Ray")
     (DIST / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
     print(f"Tariff X-Ray: {len(records)} approved rate entries")
 
