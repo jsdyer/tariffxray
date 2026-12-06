@@ -4,6 +4,7 @@ from decimal import Decimal
 from page_metadata import publish_metadata
 import json
 from pathlib import Path
+import re
 import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,6 +67,22 @@ def row(table, name, kind, amount, unit, qualifier=""):
     }
 
 
+def add_tool_navigation(site):
+    """Include the shared finder on standalone pages that lack the hub header."""
+    script = '<script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>'
+    shared = ("/assets/tool-metrics.js", "/assets/tool-layout.js", "/assets/page-views.js",
+              "/assets/tool-finder.js", "data-no-coolcode-layout")
+    for path in site.rglob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        if any(marker in html for marker in shared):
+            continue
+        if re.search(r"""http-equiv\s*=\s*["']?refresh""", html, re.I):
+            continue
+        updated = re.sub(r"</head\s*>", script + "\n</head>", html, count=1, flags=re.I)
+        if updated != html:
+            path.write_text(updated, encoding="utf-8")
+
+
 def main():
     records = []
     for table in DATA["tables"]:
@@ -94,6 +111,7 @@ def main():
     }
     shutil.copytree(ROOT / "web", DIST, dirs_exist_ok=True)
     publish_metadata(DIST, "tariffxray", "Tariff X-Ray")
+    add_tool_navigation(DIST)
     (DIST / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
     print(f"Tariff X-Ray: {len(records)} approved rate entries")
 
