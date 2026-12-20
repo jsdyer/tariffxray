@@ -36,3 +36,28 @@ test('sitemap points to canonical guide and source notes',()=>{
  const guide=read('telus-3-gigabit/index.html');
  for(const value of ['81.81','42.12','250.67','item236.pdf#page=8','August 13, 2029'])assert.ok(guide.includes(value));
 });
+
+test('monthly access differences stay within the selected market', async () => {
+  const {accessDifference}=await import('../web/model.mjs');
+  const west=catalog.final.find(row=>row.market==='telus-west');
+  assert.deepEqual(accessDifference(west,1),{band:'15–1,500 Mbps',difference:460});
+  assert.deepEqual(accessDifference(west,0),{band:'1,501–5,000 Mbps',difference:-460});
+  for (const table of catalog.final) {
+    assert.equal(accessDifference(table,0).difference, -accessDifference(table,1).difference);
+  }
+  assert.equal(accessDifference({access:[['One band','12.00']]},0),null);
+});
+
+test('speed lookup handles Mbps and Gbps input and exact band boundaries', async () => {
+  const {enteredMbps,inBand}=await import('../web/model.mjs');
+  for(const query of ['3000','3 Gbps','3,000 Mbps','3.0000 gBps']) assert.equal(enteredMbps(query),3000);
+  for(const query of ['','1,50 Mbps','-1','0','1e3','3.0001 Gbps','3.5 Mbps','3 GB/s']) assert.equal(enteredMbps(query),null);
+  const matches=s=>catalog.final.flatMap(t=>t.access.filter(([label])=>inBand(enteredMbps(s),label)));
+  assert.equal(matches('1.5 Gbps').length,3);
+  assert.equal(matches('1.501 Gbps').length,3);
+  assert.equal(matches('3 Mbps').length,1);
+  assert.equal(matches('2 Mbps').length,0);
+  assert.equal(matches('5001').length,1);
+  assert.equal(matches('8001').length,0);
+  assert.equal(matches('0.015 Gbps').length,3);
+});

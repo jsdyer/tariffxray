@@ -147,7 +147,14 @@ function setup(data) {
     button.addEventListener('click', () => { form.reset(); query.value = example; refresh(); });
     ids('quick').append(button);
   });
-  explore(data,details);
+  explore(data,details,row => {
+    form.reset();
+    ids('facet-a').value = row.a;
+    ids('facet-c').value = row.c;
+    refresh();
+    ids('search-heading').focus({preventScroll:true});
+    ids('search-heading').scrollIntoView({block:'start'});
+  });
   form.hidden = false;
   refresh();
 }

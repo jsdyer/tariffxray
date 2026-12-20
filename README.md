@@ -24,3 +24,21 @@ Run `python3 scripts/build.py` and `node --test tests/*.test.mjs`, then serve `d
 - [CRTC 2026-77](https://crtc.gc.ca/eng/archive/2026/2026-77.htm)
 - [Bell Canada tariffs](https://www.bce.ca/regulatory/tariffs/bell-canada)
 - [TELUS tariffs](https://www.telus.com/en/about/policies-and-disclosures/tariffs)
+
+## Comparing bands and charges
+
+The six controls show monthly access prices. The difference compares the other
+published speed band from the same carrier and market. It excludes shared
+capacity and service jobs. **See market rates** replaces the catalogue filters
+with that carrier and market, including earlier orders and other charge types.
+**Access entry and source** opens the selected band’s 2026 record.
+
+**Share capacity** opens the illustrative calculation. The two lengths show one
+access charge and the equal share of the monthly capacity pool on the same
+scale, using unrounded values. The bar disappears for invalid inputs. Jumping
+between sections keeps an existing shared scenario in the address bar.
+
+Type a speed like 3000, 3,000 Mbps or 3 Gbps to mark every 2026 interval
+that includes it. Bare numbers use Mbps. The highlight leaves the selected
+rate alone so you can compare markets before choosing a price. An interval
+match does not confirm that a profile is offered at a particular address.

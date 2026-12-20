@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,48 +12,79 @@
 <link rel="canonical" href="https://coolcode.ca/tariffxray/">
 </head>
 <body class="tariffxray">
-<a class="skip" href="#main">Skip to search</a>
+<a class="skip" href="#main">Skip to rate comparison</a>
 <header class="dark">
   <nav class="wrap">
-    <a class="brand" href="https://coolcode.ca/"><b aria-hidden="true">&gt;_</b>CoolCode.ca</a>
+    <a class="brand" href="https://coolcode.ca/">← CoolCode.ca</a>
     <a class="nav-link" href="https://crtc.gc.ca/eng/archive/2026/2026-77.htm" target="_blank" rel="noopener noreferrer">Official source ↗</a>
   </nav>
   <div class="wrap hero">
-    <div><h1>Tariff <span>X-Ray</span></h1><p>What does a wholesale fibre rate mean for your home internet plan?</p></div>
-    <aside class="snapshot" aria-label="Index snapshot"><p>Source snapshot</p><strong id="coverage">Loading index…</strong><span id="updated"></span></aside>
+    <h1>Tariff <span>X-Ray</span></h1>
+    <p>Compare what providers pay to use Bell and TELUS fibre networks.</p>
+    <div class="jumps">
+      <a href="#read-heading">Who pays?</a>
+      <a href="#pool">Share capacity</a>
+      <a href="#search-heading">Find a rate</a>
+    </div>
   </div>
 </header>
 <main id="main" class="wrap">
-<section aria-labelledby="read-heading">
-  <h2 id="read-heading">Who pays the $81.81 for a 3 Gbps line?</h2>
-  <p>If you buy internet directly from TELUS in B.C. or Alberta, <strong>this tariff adds nothing to your bill</strong>. Your retail agreement sets your price. The $81.81 is the published monthly charge for a competing provider to use one eligible TELUS fibre connection to a home.</p>
-  <p><a href="./telus-3-gigabit/">Read the 3 Gbps example, extra charges and address restrictions →</a> · <a href="#search-heading">Search all rate entries</a></p>
-</section>
 <section id="scenario" hidden>
- <h2>Compare wholesale speed bands</h2>
- <p>Choose a network and speed band to see its charges in Canadian dollars. “Final” means the CRTC approved these rates in <a href="https://crtc.gc.ca/eng/archive/2026/2026-77.htm">Order 2026-77, Appendix 1</a> on April 24, 2026. Check later tariffs for changes.</p>
- <div id="choices" class="three"></div>
- <div class="summary" aria-live="polite">
-  <h3 id="selected"></h3><p id="profile"></p>
-  <div class="three">
-   <div><strong id="access"></strong><b>Monthly per connection</b><p>One fibre line to the premises (FTTP), including both download and upload.</p></div>
-   <div><strong id="capacity"></strong><b>Monthly per shared 100 Mbps</b><p>The provider orders capacity for traffic across customers. A home’s speed alone cannot tell you its share.</p></div>
-   <div><strong id="install"></strong><b>One eligible service job</b><p>Without a site visit / with a site visit. Only one applies to a qualifying installation, move or change.</p></div>
+ <div class="console">
+  <div class="bands">
+   <h2 id="band-heading">Wholesale speed bands</h2>
+   <div class="speed">
+    <label for="speed">Highlight speed</label>
+    <input id="speed" type="search" autocomplete="off" placeholder="3 Gbps" maxlength="30" aria-describedby="speed-note">
+    <button type="button" id="clear-speed">Clear</button>
+   </div>
+   <p id="speed-note" role="status">Enter Mbps or Gbps, or pick a monthly price in CAD per line.</p>
+   <div id="choices" aria-labelledby="band-heading"></div>
+   <p class="hint"><a href="https://crtc.gc.ca/eng/archive/2026/2026-77.htm">CRTC Order 2026-77, Appendix 1</a> · Final rates approved April 24, 2026. Check later tariffs for changes.</p>
   </div>
-  <button id="rate">See the access entry and source</button>
+  <div class="summary">
+   <button type="button" id="back-bands">↑ Change band</button>
+   <div aria-live="polite">
+    <h3 id="selected" tabindex="-1"></h3>
+    <div class="access-row"><strong id="access"></strong><span>per line<br>per month</span></div>
+    <p id="difference"></p>
+    <p id="profile"></p>
+    <div class="extras">
+     <div><b>Shared capacity</b><strong id="capacity"></strong><span>Per 100 Mbps per month, shared across customers.</span></div>
+     <div><b>One service job</b><strong id="install"></strong><span>Without / with a site visit. One charge per eligible installation, move or change.</span></div>
+    </div>
+   </div>
+   <div class="rate-actions">
+    <button id="rate">Access entry and source</button>
+    <button id="matching">See market rates</button>
+   </div>
+  </div>
  </div>
  <details id="pool"><summary>Try dividing shared capacity across customers</summary>
   <p>Imagine a provider buys blocks of 100 Mbps for a group of lines in the selected band. Change either assumption to see how the average moves. The starting values are illustrative. We have no data on an actual provider’s purchases.</p>
   <div class="inputs"><label>Lines sharing capacity<input type="number" min="1" max="100000" id="lines" value="500"></label>
   <label>Total 100 Mbps blocks<input type="number" min="1" max="100000" id="blocks" value="100"></label>
   <button id="restore">Reset assumptions</button></div>
-  <div role="status"><p id="math"></p><strong id="subtotal"></strong></div>
+  <div role="status">
+   <div id="breakdown" hidden>
+    <div class="split"><span id="access-width"></span></div>
+    <div class="split-labels"><span id="line-component"></span><span id="share-component"></span></div>
+   </div>
+   <p id="math"></p><strong id="subtotal"></strong>
+  </div>
   <p>This partial monthly amount excludes network interfaces, order charges, installation, equipment, other operating costs and taxes. Equal sharing is an illustration. It cannot predict actual speeds, retail prices or profit.</p>
  </details>
- <p class="hint">Copy the page address after choosing a band or changing the example to share it. The catalogue filters below work independently.</p>
+ <p class="hint">Copy the page address after choosing a band or changing the example to share it. Speed highlighting and catalogue filters stay in this tab.</p>
+</section>
+<section class="reader" aria-labelledby="read-heading">
+  <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small></p>
+  <h2 id="read-heading">Who pays the $81.81 for a 3 Gbps line?</h2>
+  <p>If you buy internet directly from TELUS in B.C. or Alberta, <strong>this tariff adds nothing to your bill</strong>. Your retail agreement sets your price. The $81.81 is the published monthly charge for a competing provider to use one eligible TELUS fibre connection to a home.</p>
+  <p><a href="./telus-3-gigabit/">Read the 3 Gbps example, extra charges and address restrictions →</a> · <a href="#search-heading">Search all rate entries</a></p>
 </section>
 <section aria-labelledby="search-heading">
-  <div class="section-head"><h2 id="search-heading">Find a tariff rate</h2><button type="button" id="export" disabled>Download CSV</button></div>
+  <aside class="snapshot" aria-label="Index snapshot"><strong id="coverage">Loading index…</strong> · <span id="updated"></span></aside>
+  <div class="section-head"><h2 id="search-heading" tabindex="-1">Find a tariff rate</h2><button type="button" id="export" disabled>Download CSV</button></div>
   <noscript>This explorer needs JavaScript to search. The official source is linked above.</noscript>
   <div id="quick" class="quick" aria-label="Example searches" hidden></div>
   <form id="filters" class="filters" role="search" hidden>

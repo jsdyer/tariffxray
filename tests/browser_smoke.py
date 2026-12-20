@@ -16,15 +16,33 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/dist/')
     page.wait_for_selector('#choices button')
     assert page.inner_text('#access')=='$81.81'
+    assert '$4.60 more' in page.inner_text('#difference')
+    assert page.locator('#choices button[aria-pressed=true]').count()==1
+    page.fill('#speed','3 Gbps')
+    assert page.locator('#choices .matched').count()==3
+    page.fill('#speed','5001')
+    assert page.locator('#choices .matched').count()==1
+    assert page.inner_text('#access')=='$81.81'
+    page.click('#clear-speed')
+    assert page.locator('#choices .matched').count()==0
     page.click('#rate')
     assert 'April 24, 2026' in page.inner_text('#detail-fields')
     page.keyboard.press('Escape')
     page.locator('#choices button').first.click()
     assert page.inner_text('#access')=='$68.26'
-    page.click('#pool summary')
+    assert '$8.94 less' in page.inner_text('#difference')
+    page.click('#matching')
+    assert page.locator('#facet-c').input_value()=='Ontario and Quebec'
+    assert page.locator('#records article').count()==10
+    saved_url=page.url
+    page.click('a[href="#pool"]')
+    assert page.url==saved_url
+    assert '$8.84 capacity share' in page.inner_text('#breakdown')
     page.fill('#lines','0')
     assert 'whole numbers' in page.inner_text('#math')
+    assert page.locator('#breakdown').is_hidden()
     page.fill('#lines','100')
+    assert '$44.19 capacity share' in page.inner_text('#breakdown')
     page.reload()
     page.wait_for_selector('#subtotal')
     assert '$112.45' in page.inner_text('#subtotal')
@@ -35,6 +53,14 @@ with sync_playwright() as p:
     assert download.value.suggested_filename=='tariffxray.csv'
     page.set_viewport_size({'width':360,'height':800})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('#choices button').last.click()
+    assert '$4.59 more' in page.inner_text('#difference')
+    page.click('#back-bands')
+    assert page.locator('#choices button:focus').get_attribute('aria-pressed')=='true'
+    page.click('#matching')
+    assert page.locator('#facet-a').input_value()=='TELUS'
+    assert page.locator('#facet-c').input_value()=='Quebec'
+    assert page.locator('#records article').count()==9
     page.click('a[href="./telus-3-gigabit/"]')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.click('.cta')
